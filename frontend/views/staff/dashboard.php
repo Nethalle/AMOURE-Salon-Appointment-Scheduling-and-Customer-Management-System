@@ -61,7 +61,7 @@ $plotH = $H - $padB - $padT;
     <?php
     $kpis = [
         ['calendar', "Today's Bookings", $booked . ' <small>/ ' . $dailyLimit . '</small>', 'Daily limit ' . $dailyLimit, 'rose'],
-        ['clock',    'Pending',          (string) $counts['pending'],   'Need confirming',     'amber'],
+        ['clock',    'Pending',          (string) $pendingRequests,     'Need confirming',     'amber'],
         ['check',    'Confirmed',        (string) $counts['confirmed'], 'Still to come today', 'green'],
         ['award',    'Completed',        (string) $counts['completed'], 'Done today',          'blue'],
     ];
