@@ -78,14 +78,15 @@ class StaffAppointmentController
                             'done' => 'completed', 'cancelled' => 'cancelled', 'canceled' => 'cancelled',
                             'no-show' => 'no_show', 'noshow' => 'no_show', 'walk-in' => 'walk_in', 'walkin' => 'walk_in'];
             foreach (array_slice($words, 0, 6) as $i => $word) {
+                $word = mb_strtolower($word, 'UTF-8');
                 $like = '%' . $word . '%';
                 $cols = ['c.full_name', 'c.phone', 'c.email', 's.name', 's.category', 'st.full_name', 'a.source', 'a.appt_date'];
                 $ors  = [];
                 foreach ($cols as $j => $col) {
-                    $ors[] = "$col LIKE :w{$i}_{$j}";
+                    $ors[] = "LOWER($col) LIKE :w{$i}_{$j}";
                     $params["w{$i}_{$j}"] = $like;
                 }
-                $key = strtolower($word);
+                $key = $word;
                 if (isset($statusWords[$key])) {
                     $ors[] = "a.status = :ws{$i}";
                     $ors[] = "a.source = :wsrc{$i}";
