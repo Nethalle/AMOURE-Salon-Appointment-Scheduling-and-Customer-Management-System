@@ -251,6 +251,8 @@ class StaffAppointmentController
             $this->emailNote(NotificationService::appointmentChanged($id, 'confirmation'));
         } elseif ($newStatus === 'cancelled') {
             $this->emailNote(NotificationService::appointmentChanged($id, 'cancellation'));
+        } elseif ($newStatus === 'completed') {
+            $this->emailNote(NotificationService::appointmentCompleted($id));
         }
 
         $labels = [

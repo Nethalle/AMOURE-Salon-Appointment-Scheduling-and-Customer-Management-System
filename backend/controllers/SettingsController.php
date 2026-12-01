@@ -76,7 +76,7 @@ class SettingsController
         }
 
         $html = render_email('test', ['name' => $me['name']]);
-        $text = "This is a test email from AMOURÉ SALON.\nIf you can read this, booking, cancellation and reminder emails will work too.";
+        $text = "This is a test email from AMOURÉ SALON.\nIf you can read this, booking, cancellation, completion and reminder emails will work too.";
         $error = Mailer::send($to, $to, 'Test email from AMOURÉ SALON', $html, $text);
 
         log_activity('settings', 'test_email', "Test email to $to: " . ($error === null ? 'sent' : 'failed'));

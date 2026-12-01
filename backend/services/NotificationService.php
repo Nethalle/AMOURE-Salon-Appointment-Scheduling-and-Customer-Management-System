@@ -1,5 +1,5 @@
 <?php
-// Email Notifications: confirmation, cancellation and reminder emails, each logged in email_logs.
+// Email Notifications: booking changes, completion and reminders, each logged in email_logs.
 
 declare(strict_types=1);
 
@@ -20,6 +20,15 @@ final class NotificationService
             return 'skipped';
         }
         return self::send($appointmentId, $type, ['rescheduled' => $rescheduled]);
+    }
+
+    /** Email the customer when their appointment is marked completed. */
+    public static function appointmentCompleted(int $appointmentId): string
+    {
+        if (setting('booking_emails_enabled') !== '1') {
+            return 'skipped';
+        }
+        return self::send($appointmentId, 'completion');
     }
 
     /** Reminder for one appointment. Marks reminder_sent_at only when the email was sent. */
@@ -100,18 +109,20 @@ final class NotificationService
                 : "Your appointment is confirmed for $when",
             'cancellation' => "Your appointment on $when was cancelled",
             'reminder'     => "Reminder: your appointment on $when",
+            'completion'   => 'Thank you for visiting AMOURÉ SALON',
         ];
 
         $data = $extra + [
             'a'        => $a,
             'when'     => $when,
             'viewUrl'  => $a['user_id'] ? abs_url('customer/my-appointments', ['appt' => $a['id']]) : '',
-            'bookUrl'  => abs_url($a['user_id'] ? 'customer/book' : 'register'),
-            'siteUrl'  => abs_url('home'),
+            'reviewUrl'  => $a['user_id'] ? abs_url('customer/review', ['id' => $a['id']]) : '',
+            'bookUrl'    => abs_url($a['user_id'] ? 'customer/book' : 'register'),
+            'siteUrl'    => abs_url('home'),
             'hasAccount' => (bool) $a['user_id'],
         ];
         $html = render_email($type, $data);
-        $text = self::plainText($type, $a, $when, (bool) ($extra['rescheduled'] ?? false), $data['viewUrl']);
+        $text = self::plainText($type, $a, $when, (bool) ($extra['rescheduled'] ?? false), $data['viewUrl'], $data['reviewUrl']);
 
         $error = Mailer::send($a['email'], $a['customer'], 'AMOURÉ SALON · ' . $subjects[$type], $html, $text);
         self::log($appointmentId, $type, $a['email'], $error);
@@ -153,11 +164,12 @@ final class NotificationService
         ]);
     }
 
-    private static function plainText(string $type, array $a, string $when, bool $rescheduled, string $viewUrl = ''): string
+    private static function plainText(string $type, array $a, string $when, bool $rescheduled, string $viewUrl = '', string $reviewUrl = ''): string
     {
         $intro = match ($type) {
             'confirmation' => $rescheduled ? 'Your appointment has been moved. Here are the new details:' : 'Your appointment is confirmed. We look forward to seeing you!',
             'cancellation' => 'Your appointment has been cancelled. We hope to see you another time.',
+            'completion'   => 'Your salon service has been successfully completed. We hope you love your new look!',
             default        => "This is a reminder of your upcoming appointment.",
         };
 
@@ -167,6 +179,7 @@ final class NotificationService
             . "Stylist: {$a['stylist']}\n"
             . "When:    $when – " . fmt_time($a['end_time']) . "\n"
             . "Price:   " . peso($a['price']) . "\n\n"
+            . ($type === 'completion' && $reviewUrl !== '' ? "Share your feedback: $reviewUrl\n\n" : '')
             . ($viewUrl !== '' ? "View your appointment: $viewUrl\n\n" : '')
             . "AMOURÉ SALON";
     }

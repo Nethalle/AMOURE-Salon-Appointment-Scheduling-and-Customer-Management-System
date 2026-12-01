@@ -2,7 +2,7 @@
 $statusStyle = [
     'pending'   => ['Waiting for confirmation', '#FFF1DC', '#A3661B'],
     'confirmed' => ['Confirmed', '#E4F4EA', '#2F7A4C'],
-    'completed' => ['Completed', '#E5EEFB', '#3460A0'],
+    'completed' => ['Completed', '#E4F4EA', '#2F7A4C'],
     'cancelled' => ['Cancelled', '#FBE6E6', '#B33A3A'],
     'no_show'   => ['No-show', '#EFEAE9', '#6F5F5C'],
 ][$a['status']] ?? null;
