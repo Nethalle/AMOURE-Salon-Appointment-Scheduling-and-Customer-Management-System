@@ -144,12 +144,12 @@ CREATE TABLE reviews (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- -------------------------------------------------------------
--- email_logs: every confirmation, cancellation and reminder email
+-- email_logs: every booking, completion and reminder email
 -- -------------------------------------------------------------
 CREATE TABLE email_logs (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   appointment_id  INT UNSIGNED NOT NULL,
-  type            ENUM('confirmation','cancellation','reminder') NOT NULL,
+  type            ENUM('confirmation','cancellation','reminder','completion') NOT NULL,
   recipient       VARCHAR(150) NOT NULL,
   status          ENUM('sent','failed') NOT NULL,
   error_message   TEXT NULL,

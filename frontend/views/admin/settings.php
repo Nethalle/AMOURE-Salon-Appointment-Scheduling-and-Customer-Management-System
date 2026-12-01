@@ -1,7 +1,7 @@
 <?php /** @var array $values  @var array $logs  @var string $tab  @var ?string $mailProblem  @var string $mailFrom */
 $val = static fn (string $key) => old_or($key, $values[$key]);
 $checked = static fn (string $key) => (isset($_SESSION['old']) ? isset($_SESSION['old'][$key]) : $values[$key] === '1') ? 'checked' : '';
-$typeLabels = ['confirmation' => 'Confirmation', 'cancellation' => 'Cancellation', 'reminder' => 'Reminder'];
+$typeLabels = ['confirmation' => 'Confirmation', 'cancellation' => 'Cancellation', 'reminder' => 'Reminder', 'completion' => 'Service completed'];
 $tabs = [
     'bookings'      => ['Bookings & Hours', 'clock'],
     'salon'         => ['Salon Profile', 'pin'],
